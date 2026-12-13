@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 35px;
+    width: 350px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 6px;
+}
+
+input {
+    border: 1px solid #ccc;
+}
+
+button {
+    border: none;
+    background: #4f46e5;
+    color: white;
+    cursor: pointer;
+}
+
+.google {
+    background: #222;
+}
+
+p {
+    text-align: center;
+}
+
+#msg {
+    color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Login</h1>
+
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required>
+
+        <input type="password" id="password" placeholder="Password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <button class="google" id="googleBtn">
+        Login with Google
+    </button>
+
+    <p id="msg"></p>
+
+    <p>Don't have an account?
+        <a href="register.html">Register</a>
+    </p>
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+
+import {
+    signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        location.replace("dashboard.html");
+    }
+});
+
+const form = document.getElementById("loginForm");
+const googleBtn = document.getElementById("googleBtn");
+const msg = document.getElementById("msg");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    msg.textContent = "";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+
+        location.replace("dashboard.html");
+
+    } catch (error) {
+        msg.textContent = error.message;
+    }
+});
+
+googleBtn.addEventListener("click", async () => {
+    let provider = new GoogleAuthProvider();
+
+    msg.textContent = "";
+
+    try {
+        await signInWithPopup(auth, provider);
+
+        location.replace("dashboard.html");
+
+    } catch (error) {
+        msg.textContent = error.message;
+    }
+});
+</script>
+
+</body>
+</html>

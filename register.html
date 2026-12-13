@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 35px;
+    width: 350px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 6px;
+}
+
+input {
+    border: 1px solid #ccc;
+}
+
+button {
+    border: none;
+    background: #4f46e5;
+    color: white;
+    cursor: pointer;
+}
+
+p {
+    text-align: center;
+}
+
+#msg {
+    color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Create Account</h1>
+
+    <form id="registerForm">
+        <input type="email" id="email" placeholder="Email" required>
+
+        <input type="password" id="password"
+        placeholder="Password (6 characters minimum)"
+        minlength="6" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p id="msg"></p>
+
+    <p>Already have an account?
+        <a href="index.html">Login</a>
+    </p>
+</div>
+
+<script type="module">
+import { auth } from "./firebase.js";
+
+import {
+    createUserWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+let registering = false;
+
+onAuthStateChanged(auth, (user) => {
+    if (user && !registering) {
+        location.replace("dashboard.html");
+    }
+});
+
+const form = document.getElementById("registerForm");
+const msg = document.getElementById("msg");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    registering = true;
+    msg.textContent = "";
+
+    try {
+        await createUserWithEmailAndPassword(auth, email, password);
+
+        await signOut(auth);
+
+        location.replace("index.html");
+
+    } catch (error) {
+        registering = false;
+        msg.textContent = error.message;
+    }
+});
+</script>
+
+</body>
+</html>
